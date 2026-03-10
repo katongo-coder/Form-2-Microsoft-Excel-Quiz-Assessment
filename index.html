@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Microsoft Excel Assessment - Prepared By Mr. Katongo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f0fdf4; } /* Light green background for Excel theme */
+        @keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .scrolling-container { width: 100%; overflow: hidden; background: #166534; color: white; padding: 12px 0; position: fixed; top: 0; left:0; z-index: 50; white-space: nowrap; }
+        .scrolling-text { display: inline-block; animation: scrollText 15s linear infinite; font-weight: 800; text-transform: uppercase; }
+        @keyframes rotateTitle { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .rotating-section { display: flex; justify-content: center; margin-top: 3rem; margin-bottom: 2rem; }
+        .rotating-text { display: inline-block; animation: rotateTitle 15s linear infinite; transform-origin: center; }
+        .selected { border-color: #166534 !important; background-color: #f0fdf4 !important; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; padding: 0 !important; }
+            .print-card { box-shadow: none !important; border: 1px solid #e2e8f0 !important; border-radius: 0 !important; }
+            .scrolling-container, .rotating-section { display: none !important; }
+        }
+    </style>
+</head>
+<body class="p-4 pt-24 min-h-screen flex flex-col items-center">
+    <div class="scrolling-container no-print">
+        <div class="scrolling-text">Prepared By Mr. Katongo • Microsoft Excel • Spreadsheet For  Data Analysis • Prepared By Mr. Katongo FORM 2  &copy;2026</div>
+    </div>
+
+    <div class="max-w-3xl w-full">
+        <div id="reg-box" class="bg-white p-10 rounded-[40px] shadow-2xl border border-green-50 no-print">
+            <h2 class="text-2xl font-black text-green-900 mb-2 uppercase text-center">Microsoft Excel Quiz Assessment</h2>
+            <p class="text-center font-black text-green-600 uppercase tracking-[0.2em] text-[20px] mb-8">FORM 2  &copy;2026</p>
+            
+            <h2 class="text-xl font-black text-slate-700 mb-6 uppercase">Pupil Registration</h2>
+            <p class="text-xs text-slate-400 mb-4 font-bold uppercase tracking-widest">* Name is required to start</p>
+            
+            <input type="text" id="sName" oninput="validate()" placeholder="Enter Full Name" class="w-full p-4 mb-4 border rounded-2xl outline-none focus:ring-4 focus:ring-green-100 transition">
+            <input type="text" id="sId" oninput="validate()" placeholder="Enter Pupil ID (Optional)" class="w-full p-4 mb-6 border rounded-2xl outline-none focus:ring-4 focus:ring-green-100 transition">
+            
+            <button onclick="start()" id="startB" disabled class="w-full bg-green-700 text-white py-5 rounded-2xl font-black opacity-30 shadow-lg uppercase tracking-widest transition-all">Begin Excel Quiz</button>
+        </div>
+
+        <div id="quiz-box" class="hidden bg-white p-10 rounded-[40px] shadow-2xl border border-green-50 no-print">
+            <div class="flex justify-between items-center mb-8 border-b pb-4">
+                <div class="bg-green-50 px-4 py-2 rounded-full border border-green-100"><span id="timer" class="font-black text-green-700">00:00</span></div>
+                <span id="prog" class="text-xs font-black text-slate-400 uppercase tracking-widest"></span>
+            </div>
+            <h2 id="qText" class="text-2xl font-bold text-slate-800 mb-10 leading-tight"></h2>
+            <div id="opts" class="space-y-4"></div>
+            <div class="flex justify-end mt-10">
+                <button id="nextB" disabled class="bg-green-700 text-white px-12 py-4 rounded-2xl font-black shadow-lg disabled:opacity-20 uppercase tracking-widest">Next Question</button>
+            </div>
+        </div>
+
+        <div id="res-box" class="hidden space-y-8">
+            <div class="bg-white p-10 rounded-[40px] shadow-2xl border-b-[12px] border-green-700 print-card">
+                <h2 class="text-3xl font-black text-slate-800 text-center uppercase mb-1 tracking-tight">Official Microsoft Excel Report</h2>
+                <p class="text-center font-black text-green-600 uppercase tracking-[0.2em] text-[10px] mb-8">Approved By Mr. Katongo</p>
+                
+                <div class="grid grid-cols-2 gap-4 mb-8 bg-slate-50 p-6 rounded-3xl border border-green-50">
+                    <div><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Pupil Name:</p><p id="rn" class="font-black text-slate-800 text-lg"></p></div>
+                    <div><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Pupil's ID Number:</p><p id="ri" class="font-black text-slate-800 text-lg"></p></div>
+                    <div class="mt-2"><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Number Of Attempt(s):</p><p id="ra" class="font-black text-green-600"></p></div>
+                    <div class="mt-2"><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Time Taken:</p><p id="rt" class="font-black text-slate-800"></p></div>
+                </div>
+
+                <div class="text-center py-4">
+                    <p class="text-7xl font-black text-green-700 mb-2"><span id="pct"></span>%</p>
+                    <p class="text-xl font-bold text-slate-700 uppercase">Total Marks: <span id="raw"></span></p>
+                    <p id="grade" class="mt-6 inline-block px-8 py-2 rounded-full font-black text-sm uppercase tracking-widest"></p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-center gap-4 mt-10 no-print">
+                    <button onclick="window.print()" class="bg-green-700 text-white px-8 py-4 rounded-2xl font-black uppercase tracking-widest shadow-xl">Print Report / PDF</button>
+                    <button onclick="restart()" class="bg-slate-800 text-white px-8 py-4 rounded-2xl font-black uppercase tracking-widest shadow-xl">Retake Quiz</button>
+                </div>
+            </div>
+
+            <div class="bg-white p-10 rounded-[40px] shadow-xl border border-green-50 print-card">
+                <h3 class="text-xl font-black text-slate-800 mb-8 border-b pb-4">Excel Performance Review</h3>
+                <div id="revList" class="space-y-6"></div>
+                <div class="mt-12 pt-8 border-t text-center">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Prepared By Mr. Katongo</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="rotating-section no-print">
+        <div class="rotating-text bg-white px-10 py-5 rounded-full shadow-lg border-2 border-green-50 font-black text-green-700 uppercase text-xs tracking-widest">Prepared By Mr. Katongo</div>
+    </footer>
+
+    <script>
+        const data = [
+            {
+                "question": "Which of the following is the correct file extension for a Microsoft Excel workbook?",
+                "correctText": ".xlsx",
+                "rationale": "Excel files created in modern versions use the .xlsx extension.",
+                "answerOptions": [
+                    {"text": ".docx", "isCorrect": false},
+                    {"text": ".xlsx", "isCorrect": true},
+                    {"text": ".pptx", "isCorrect": false},
+                    {"text": ".txt", "isCorrect": false}
+                ]
+            },
+            {
+                "question": "In Excel, what is the intersection of a row and a column called?",
+                "correctText": "A Cell",
+                "rationale": "A cell is the basic unit of a worksheet where you enter data.",
+                "answerOptions": [
+                    {"text": "A Block", "isCorrect": false},
+                    {"text": "A Cell", "isCorrect": true},
+                    {"text": "A Grid", "isCorrect": false},
+                    {"text": "A Box", "isCorrect": false}
+                ]
+            },
+            {
+                "question": "What symbol must every formula in Excel begin with?",
+                "correctText": "Equals sign (=)",
+                "rationale": "The equals sign tells Excel that the succeeding characters constitute a formula.",
+                "answerOptions": [
+                    {"text": "Plus sign (+)", "isCorrect": false},
+                    {"text": "Equals sign (=)", "isCorrect": true},
+                    {"text": "Hash sign (#)", "isCorrect": false},
+                    {"text": "Dollar sign ($)", "isCorrect": false}
+                ]
+            },
+            {
+                "question": "Which Excel function is used to add together a range of numbers?",
+                "correctText": "SUM",
+                "rationale": "The SUM function is the primary tool for totaling values in a range.",
+                "answerOptions": [
+                    {"text": "TOTAL", "isCorrect": false},
+                    {"text": "ADD", "isCorrect": false},
+                    {"text": "SUM", "isCorrect": true},
+                    {"text": "COUNT", "isCorrect": false}
+                ]
+            },
+            {
+                "question": "How can Mary select an entire worksheet in Excel with one click?",
+                "correctText": "Click the triangle at the top-left corner of the sheet.",
+                "rationale": "The Select All button is located where the row and column headers meet.",
+                "answerOptions": [
+                    {"text": "Double click any cell", "isCorrect": false},
+                    {"text": "Click the triangle at the top-left corner of the sheet.", "isCorrect": true},
+                    {"text": "Right-click the Status Bar", "isCorrect": false},
+                    {"text": "Press the Spacebar", "isCorrect": false}
+                ]
+            },
+            {
+                "question": "What is the function of the 'Fill Handle' in Excel?",
+                "correctText": "To replicate formulas or series across multiple cells.",
+                "rationale": "Dragging the fill handle allows you to quickly copy formulas to adjacent cells.",
+                "answerOptions": [
+                    {"text": "To change the font color", "isCorrect": false},
+                    {"text": "To replicate formulas or series across multiple cells.", "isCorrect": true},
+                    {"text": "To delete cell contents", "isCorrect": false},
+                    {"text": "To lock the worksheet", "isCorrect": false}
+                ]
+            },
+            {
+                "question": "Which function would you use to find the highest value in a range?",
+                "correctText": "MAX",
+                "rationale": "The MAX function identifies the largest number in a set of values.",
+                "answerOptions": [
+                    {"text": "HIGH", "isCorrect": false},
+                    {"text": "MAX", "isCorrect": true},
+                    {"text": "LARGE", "isCorrect": false},
+                    {"text": "SUM", "isCorrect": false}
+                ]
+            },
+            {
+                "question": "What is the result of the formula =AVERAGE(10, 20, 30)?",
+                "correctText": "20",
+                "rationale": "The average is calculated by adding the numbers (60) and dividing by the count (3).",
+                "answerOptions": [
+                    {"text": "60", "isCorrect": false},
+                    {"text": "10", "isCorrect": false},
+                    {"text": "20", "isCorrect": true},
+                    {"text": "30", "isCorrect": false}
+                ]
+            },
+            {
+                "question": "In an Excel address like 'B5', what does the 'B' represent?",
+                "correctText": "The Column",
+                "rationale": "Columns in Excel are identified by letters (A, B, C...).",
+                "answerOptions": [
+                    {"text": "The Row", "isCorrect": false},
+                    {"text": "The Column", "isCorrect": true},
+                    {"text": "The Formula", "isCorrect": false},
+                    {"text": "The Workbook", "isCorrect": false}
+                ]
+            },
+            {
+                "question": "How do you insert a hyperlink into a specific cell in Excel?",
+                "correctText": "Right-click cell -> Hyperlink -> Enter URL -> OK",
+                "rationale": "The shortcut menu provides the most direct way to link a cell to a website.",
+                "answerOptions": [
+                    {"text": "Type the website name and press Enter", "isCorrect": false},
+                    {"text": "Right-click cell -> Hyperlink -> Enter URL -> OK", "isCorrect": true},
+                    {"text": "Go to Page Layout tab", "isCorrect": false},
+                    {"text": "Use the SUM function", "isCorrect": false}
+                ]
+            },
+            {
+                "question": "Which feature allows you to keep row headers visible while scrolling down?",
+                "correctText": "Freeze Panes",
+                "rationale": "Freeze Panes locks specific rows or columns in place while you navigate the sheet.",
+                "answerOptions": [
+                    {"text": "Lock Cells", "isCorrect": false},
+                    {"text": "Freeze Panes", "isCorrect": true},
+                    {"text": "Hide Rows", "isCorrect": false},
+                    {"text": "Static View", "isCorrect": false}
+                ]
+            },
+            {
+                "question": "Which function counts the number of cells that contain numbers?",
+                "correctText": "COUNT",
+                "rationale": "The COUNT function ignores text and only tallies cells with numeric values.",
+                "answerOptions": [
+                    {"text": "COUNTA", "isCorrect": false},
+                    {"text": "NUMBER", "isCorrect": false},
+                    {"text": "COUNT", "isCorrect": true},
+                    {"text": "SUM", "isCorrect": false}
+                ]
+            },
+            {
+                "question": "To change a column's width to fit the longest text automatically, you should:",
+                "correctText": "Double-click the boundary between two column headers.",
+                "rationale": "This is known as 'AutoFit' and it adjusts the width based on the content.",
+                "answerOptions": [
+                    {"text": "Press Ctrl + W", "isCorrect": false},
+                    {"text": "Double-click the boundary between two column headers.", "isCorrect": true},
+                    {"text": "Delete the column and start over", "isCorrect": false},
+                    {"text": "Right-click the Status Bar", "isCorrect": false}
+                ]
+            },
+            {
+                "question": "What is a 'Workbook' in Excel?",
+                "correctText": "A file that contains one or more worksheets.",
+                "rationale": "The workbook is the entire Excel file, while worksheets are individual pages within it.",
+                "answerOptions": [
+                    {"text": "A single cell", "isCorrect": false},
+                    {"text": "A file that contains one or more worksheets.", "isCorrect": true},
+                    {"text": "A type of printer", "isCorrect": false},
+                    {"text": "A formula for math", "isCorrect": false}
+                ]
+            },
+            {
+                "question": "Which of these is NOT a valid Excel function?",
+                "correctText": "SUBTRACT",
+                "rationale": "Excel uses the minus sign (-) for subtraction rather than a 'SUBTRACT' function.",
+                "answerOptions": [
+                    {"text": "SUM", "isCorrect": false},
+                    {"text": "AVERAGE", "isCorrect": false},
+                    {"text": "SUBTRACT", "isCorrect": true},
+                    {"text": "MIN", "isCorrect": false}
+                ]
+            },
+            {
+                "question": "If you see '#####' in a cell, what does it usually mean?",
+                "correctText": "The column is too narrow to display the number.",
+                "rationale": "Excel displays hashes when a numeric value or date exceeds the visible cell width.",
+                "answerOptions": [
+                    {"text": "The formula is wrong", "isCorrect": false},
+                    {"text": "The column is too narrow to display the number.", "isCorrect": true},
+                    {"text": "The computer has a virus", "isCorrect": false},
+                    {"text": "The file is encrypted", "isCorrect": false}
+                ]
+            },
+            {
+                "question": "Which tab on the Ribbon contains the 'Sort & Filter' options?",
+                "correctText": "Data tab",
+                "rationale": "The Data tab is where you manage, organize, and analyze information.",
+                "answerOptions": [
+                    {"text": "Home tab", "isCorrect": false},
+                    {"text": "Insert tab", "isCorrect": false},
+                    {"text": "Data tab", "isCorrect": true},
+                    {"text": "Review tab", "isCorrect": false}
+                ]
+            },
+            {
+                "question": "To create a chart in Excel, which tab must you use?",
+                "correctText": "Insert tab",
+                "rationale": "The Insert tab is used to add objects like charts, pictures, and tables.",
+                "answerOptions": [
+                    {"text": "Page Layout", "isCorrect": false},
+                    {"text": "Insert tab", "isCorrect": true},
+                    {"text": "View tab", "isCorrect": false},
+                    {"text": "Formulas tab", "isCorrect": false}
+                ]
+            },
+            {
+                "question": "Which shortcut key combination saves an Excel workbook?",
+                "correctText": "Ctrl + S",
+                "rationale": "Ctrl + S is the universal Windows shortcut for saving progress.",
+                "answerOptions": [
+                    {"text": "Ctrl + C", "isCorrect": false},
+                    {"text": "Ctrl + V", "isCorrect": false},
+                    {"text": "Ctrl + S", "isCorrect": true},
+                    {"text": "Ctrl + P", "isCorrect": false}
+                ]
+            },
+            {
+                "question": "What happens if you delete a row in Excel?",
+                "correctText": "All data in that row is removed and the rows below move up.",
+                "rationale": "Deleting a row shifts the remaining data to fill the empty space.",
+                "answerOptions": [
+                    {"text": "The computer turns off", "isCorrect": false},
+                    {"text": "All data in that row is removed and the rows below move up.", "isCorrect": true},
+                    {"text": "Only the first cell is cleared", "isCorrect": false},
+                    {"text": "The entire workbook is deleted", "isCorrect": false}
+                ]
+            }
+        ];
+
+        let cur = 0, score = 0, history = [], t = 0, tInt, attempts = 0;
+        const iN = document.getElementById('sName'), iI = document.getElementById('sId'), sB = document.getElementById('startB');
+
+        function validate() { 
+            const hasName = iN.value.trim().length > 0;
+            sB.disabled = !hasName;
+            sB.style.opacity = hasName ? '1' : '0.3'; 
+        }
+
+        function start() {
+            attempts++;
+            document.getElementById('reg-box').classList.add('hidden');
+            document.getElementById('quiz-box').classList.remove('hidden');
+            startTimer();
+            show();
+        }
+
+        function startTimer() {
+            clearInterval(tInt);
+            t = 0;
+            tInt = setInterval(() => { 
+                t++; 
+                let m=Math.floor(t/60).toString().padStart(2,'0'), 
+                s=(t%60).toString().padStart(2,'0'); 
+                document.getElementById('timer').innerText = `${m}:${s}`; 
+            }, 1000);
+        }
+
+        function show() {
+            const q = data[cur];
+            document.getElementById('nextB').disabled = true;
+            document.getElementById('prog').innerText = `Question ${cur+1} of ${data.length}`;
+            document.getElementById('qText').innerText = q.question;
+            const oD = document.getElementById('opts'); oD.innerHTML = '';
+            q.answerOptions.forEach(o => {
+                const b = document.createElement('button');
+                b.className = "w-full text-left p-5 border-2 border-slate-100 rounded-3xl font-bold text-slate-700 transition hover:border-green-300";
+                b.innerText = o.text;
+                b.onclick = () => { 
+                    Array.from(oD.children).forEach(c => c.classList.remove('selected')); 
+                    b.classList.add('selected'); 
+                    b.dataset.c = o.isCorrect; 
+                    b.dataset.t = o.text; 
+                    document.getElementById('nextB').disabled = false; 
+                };
+                oD.appendChild(b);
+            });
+        }
+
+        document.getElementById('nextB').onclick = () => {
+            const sel = document.querySelector('.selected');
+            const isC = sel.dataset.c === "true";
+            if(isC) score++;
+            history.push({ q: data[cur].question, u: sel.dataset.t, c: data[cur].correctText, r: data[cur].rationale, isC });
+            cur++;
+            if(cur < data.length) show(); else finish();
+        };
+
+        function finish() {
+            clearInterval(tInt);
+            document.getElementById('quiz-box').classList.add('hidden');
+            document.getElementById('res-box').classList.remove('hidden');
+            const p = Math.round((score/data.length)*100);
+            document.getElementById('pct').innerText = p;
+            document.getElementById('raw').innerText = `${score} / ${data.length}`;
+            document.getElementById('rn').innerText = iN.value;
+            document.getElementById('ri').innerText = iI.value.trim() || "N/A";
+            document.getElementById('ra').innerText = attempts;
+            document.getElementById('rt').innerText = document.getElementById('timer').innerText;
+            const g = document.getElementById('grade');
+            g.innerText = p >= 50 ? "RESULT: PASSED" : "RESULT: FAILED";
+            g.className = `mt-6 inline-block px-8 py-2 rounded-full font-black text-sm uppercase tracking-widest ${p>=50?'bg-green-100 text-green-700':'bg-red-100 text-red-700'}`;
+            const list = document.getElementById('revList'); list.innerHTML = '';
+            history.forEach((h, i) => {
+                const d = document.createElement('div');
+                d.className = `p-6 rounded-[30px] border-l-[10px] mb-4 ${h.isC ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50'}`;
+                d.innerHTML = `
+                    <p class="font-black text-slate-800">${i+1}. ${h.q}</p>
+                    <p class="text-xs mt-3"><b>Your Choice:</b> ${h.u} ${h.isC?'✅':'❌'}</p>
+                    ${!h.isC ? `<p class="text-xs text-green-700"><b>Correct:</b> ${h.c}</p>` : ''}
+                    <div class="mt-4 p-4 bg-white/60 rounded-2xl text-[10px] text-slate-600 border border-slate-100 italic">
+                        <b class="text-green-700 uppercase tracking-widest block mb-1">Mr. Katongo's Rationale:</b>${h.r}
+                    </div>`;
+                list.appendChild(d);
+            });
+        }
+
+        function restart() {
+            attempts++; cur = 0; score = 0; history = []; t = 0;
+            document.getElementById('timer').innerText = "00:00";
+            document.getElementById('res-box').classList.add('hidden');
+            document.getElementById('quiz-box').classList.remove('hidden');
+            startTimer();
+            show();
+        }
+    </script>
+</body>
+</html>
